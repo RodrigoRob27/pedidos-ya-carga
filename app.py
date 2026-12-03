@@ -120,7 +120,7 @@ def aplicar_formato_detalle(ws):
                 cell.alignment = Alignment(horizontal='right', vertical='center')
             if cell.column == 1:
                 cell.number_format = 'DD/MM/YYYY'
-    anchos = {'A': 15, 'B': 18, 'C': 35, 'D': 18, 'E': 20, 'F': 25, 'G': 18, 'H': 18, 'I': 25, 'J': 22}
+    anchos = {'A': 15, 'B': 18, 'C': 35, 'D': 18, 'E': 20, 'F': 25, 'G': 18, 'H': 18, 'I': 25, 'J': 22, 'K': 20}
     for col, ancho in anchos.items():
         ws.column_dimensions[col].width = ancho
     ws.freeze_panes = 'A2'
@@ -138,14 +138,14 @@ def aplicar_formato_resumen(ws, fecha_inicio, fecha_fin):
     font_label = Font(name='Calibri', bold=True, size=10, color="000000")
     thin_border = Border(left=Side(style='thin'), right=Side(style='thin'), top=Side(style='thin'), bottom=Side(style='thin'))
     
-    ws.merge_cells('A1:H1')
+    ws.merge_cells('A1:I1')
     celda_titulo = ws['A1']
     celda_titulo.value = "RESUMEN POR TIENDA"
     celda_titulo.fill = fill_fecha
     celda_titulo.font = font_fecha
     celda_titulo.alignment = Alignment(horizontal='center', vertical='center')
     celda_titulo.border = thin_border
-    for col in range(2, 9):
+    for col in range(2, 10):
         ws.cell(row=1, column=col).fill = fill_fecha
         ws.cell(row=1, column=col).border = thin_border
     
@@ -169,12 +169,12 @@ def aplicar_formato_resumen(ws, fecha_inicio, fecha_fin):
     ws['D2'].fill = fill_celda
     ws['D2'].alignment = Alignment(horizontal='center', vertical='center')
     ws['D2'].border = thin_border
-    for col in range(5, 9):
+    for col in range(5, 10):
         ws.cell(row=2, column=col).border = thin_border
     
     encabezados = ["Nombre de la tienda", "Suma de VENTAS", "Suma de Valor Ajustes Manuales",
                    "Suma de Comisión", "Suma de IVA Comisión (18%)", 
-                   "Suma de Compensaciones", "Suma de Costo Canceladas", "Total"]
+                   "Suma de Compensaciones", "Suma de Costo Canceladas", "Suma de Pro Rewards", "Total"]
     for col_idx, encabezado in enumerate(encabezados, 1):
         cell = ws.cell(row=3, column=col_idx, value=encabezado)
         cell.fill = fill_header
@@ -187,7 +187,7 @@ def aplicar_formato_resumen(ws, fecha_inicio, fecha_fin):
     while tiendas.value is not None:
         tienda_nombre = tiendas.value
         if str(tienda_nombre).strip() == "TOTAL GENERAL":
-            for col_idx in range(2, 9):
+            for col_idx in range(2, 10):
                 col_letter = get_column_letter(col_idx)
                 formula = f"=SUM({col_letter}4:{col_letter}{max_row-1})"
                 cell = ws.cell(row=max_row, column=col_idx, value=formula)
@@ -206,9 +206,10 @@ def aplicar_formato_resumen(ws, fecha_inicio, fecha_fin):
             ws.cell(row=max_row, column=5, value=f'=D{max_row}*0.18')
             ws.cell(row=max_row, column=6, value=f'=SUMIFS(Detalle!G:G,Detalle!A:A,">="&$B$2,Detalle!A:A,"<="&$D$2,Detalle!C:C,$A{max_row})')
             ws.cell(row=max_row, column=7, value=f'=SUMIFS(Detalle!H:H,Detalle!A:A,">="&$B$2,Detalle!A:A,"<="&$D$2,Detalle!C:C,$A{max_row})')
-            ws.cell(row=max_row, column=8, value=f'=SUM(B{max_row}:G{max_row})')
+            ws.cell(row=max_row, column=8, value=f'=SUMIFS(Detalle!K:K,Detalle!A:A,">="&$B$2,Detalle!A:A,"<="&$D$2,Detalle!C:C,$A{max_row})')
+            ws.cell(row=max_row, column=9, value=f'=SUM(B{max_row}:H{max_row})')
             
-            for col_idx in range(2, 9):
+            for col_idx in range(2, 10):
                 cell = ws.cell(row=max_row, column=col_idx)
                 cell.font = font_normal
                 cell.border = thin_border
@@ -224,7 +225,7 @@ def aplicar_formato_resumen(ws, fecha_inicio, fecha_fin):
         max_row += 1
         tiendas = ws.cell(row=max_row, column=1)
     
-    anchos = {'A': 35, 'B': 18, 'C': 22, 'D': 18, 'E': 22, 'F': 22, 'G': 22, 'H': 18}
+    anchos = {'A': 35, 'B': 18, 'C': 22, 'D': 18, 'E': 22, 'F': 22, 'G': 22, 'H': 22, 'I': 18}
     for col, ancho in anchos.items():
         ws.column_dimensions[col].width = ancho
     ws.freeze_panes = 'A4'
@@ -349,7 +350,7 @@ if uploaded_file:
                     "Estado de la órden", "Tipo de transacción",
                     "Ventas base por Uso y alquiler de plataforma Rappi (informativo)",
                     "Compensaciones", "Costo Canceladas",
-                    "Uso y alquiler de plataforma Rappi", "Valor Ajustes Manuales"
+                    "Uso y alquiler de plataforma Rappi", "Valor Ajustes Manuales", "Pro Rewards"
                 ]
                 
                 columnas_existentes = [col for col in columnas_necesarias if col in df_completo.columns]
